@@ -1,7 +1,7 @@
 from django import forms
 from django.forms import modelformset_factory
 
-from .models import Report, Measurement
+from .models import Report, Measurement, Product, InspectionItem
 
 
 class ReportForm(forms.ModelForm):
@@ -38,3 +38,25 @@ MeasurementFormSet = modelformset_factory(
         "value": forms.NumberInput(attrs={"style": "width:90px"}),
     },
 )
+
+class ReportSearchForm(forms.Form):
+    product = forms.ModelChoiceField(
+        queryset=Product.objects.all(), required=False,
+        empty_label="전체 제품", label="제품",
+    )
+    process = forms.ChoiceField(
+        choices=[("", "전체 공정")] + InspectionItem.PROCESS_CHOICES,
+        required=False, label="공정",
+    )
+    status = forms.ChoiceField(
+        choices=[("", "전체 상태")] + Report.STATUS_CHOICES,
+        required=False, label="상태",
+    )
+    date_from = forms.DateField(
+        required=False, label="검사일 시작",
+        widget=forms.DateInput(attrs={"type": "date"}),
+    )
+    date_to = forms.DateField(
+        required=False, label="검사일 종료",
+        widget=forms.DateInput(attrs={"type": "date"}),
+    )

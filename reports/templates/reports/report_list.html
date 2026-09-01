@@ -8,19 +8,52 @@
   </h2>
 
   <div style="margin-bottom:16px; font-size:14px">
-    <a href="?scope=all" {% if scope == "all" %}style="font-weight:bold"{% endif %}>전체</a> |
-    <a href="?scope=mine" {% if scope == "mine" %}style="font-weight:bold"{% endif %}>내가 올린 문서</a>
+    <a href="{{ tab_urls.all }}" {% if scope == "all" %}style="font-weight:bold"{% endif %}>전체</a> |
+    <a href="{{ tab_urls.mine }}" {% if scope == "mine" %}style="font-weight:bold"{% endif %}>내가 올린 문서</a>
     {% if is_manager %}
-      | <a href="?scope=todo" {% if scope == "todo" %}style="font-weight:bold"{% endif %}>
+      | <a href="{{ tab_urls.todo }}" {% if scope == "todo" %}style="font-weight:bold"{% endif %}>
           결재할 문서 ({{ todo_count }})
         </a>
     {% endif %}
   </div>
-  
+
+  <form method="get" style="background:#fafafa; padding:14px; border-radius:4px;
+        display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; margin-bottom:16px">
+    <input type="hidden" name="scope" value="{{ scope }}">
+    <input type="hidden" name="sort" value="{{ sort }}">
+    {% for field in form %}
+      <div>
+        <label style="display:block; font-size:12px; color:#666">{{ field.label }}</label>
+        {{ field }}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">검색</button>
+    <a href="{% url 'reports:list' %}" class="btn btn-line">초기화</a>
+  </form>
+
+  {% if stats %}
+  <div style="background:#eef3f8; padding:12px; border-radius:4px; margin-bottom:16px; font-size:14px">
+    검색 결과 <strong>{{ stats.count }}건</strong> ·
+    총 생산 {{ stats.total_qty }} ·
+    총 불량 {{ stats.defect_qty }} ·
+    평균 불량률 <strong>{{ stats.rate }}%</strong>
+  </div>
+  {% endif %}
+
   <table>
     <tr>
       <th>검사일</th><th>제품</th><th>공정</th>
-      <th>생산/불량</th><th>불량률</th><th>검사자</th><th>상태</th>
+      <th>생산/불량</th>
+      <th>
+        <a href="{{ sort_url }}" style="color:#666; text-decoration:none">
+          불량률
+          {% if sort == "defect_desc" %}▼
+          {% elif sort == "defect_asc" %}▲
+          {% else %}<span style="color:#bbb">⇅</span>
+          {% endif %}
+        </a>
+      </th>
+      <th>검사자</th><th>상태</th>
     </tr>
     {% for report in reports %}
     <tr>
@@ -33,7 +66,7 @@
       <td><span class="badge {{ report.status }}">{{ report.get_status_display }}</span></td>
     </tr>
     {% empty %}
-    <tr><td colspan="7">등록된 보고서가 없습니다.</td></tr>
+    <tr><td colspan="7">조건에 맞는 보고서가 없습니다.</td></tr>
     {% endfor %}
   </table>
 </div>
