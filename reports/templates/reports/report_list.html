@@ -1,0 +1,40 @@
+{% extends "reports/base.html" %}
+
+{% block content %}
+<div class="card">
+  <h2>검사 보고서 목록
+    <a href="{% url 'reports:create' %}" class="btn btn-primary"
+       style="float:right; font-size:13px">+ 새 보고서</a>
+  </h2>
+
+  <div style="margin-bottom:16px; font-size:14px">
+    <a href="?scope=all" {% if scope == "all" %}style="font-weight:bold"{% endif %}>전체</a> |
+    <a href="?scope=mine" {% if scope == "mine" %}style="font-weight:bold"{% endif %}>내가 올린 문서</a>
+    {% if is_manager %}
+      | <a href="?scope=todo" {% if scope == "todo" %}style="font-weight:bold"{% endif %}>
+          결재할 문서 ({{ todo_count }})
+        </a>
+    {% endif %}
+  </div>
+  
+  <table>
+    <tr>
+      <th>검사일</th><th>제품</th><th>공정</th>
+      <th>생산/불량</th><th>불량률</th><th>검사자</th><th>상태</th>
+    </tr>
+    {% for report in reports %}
+    <tr>
+      <td><a href="{% url 'reports:detail' report.pk %}">{{ report.inspected_on }}</a></td>
+      <td>{{ report.product.name }}</td>
+      <td>{{ report.get_process_display }}</td>
+      <td>{{ report.total_qty }} / {{ report.defect_qty }}</td>
+      <td>{{ report.defect_rate }}%</td>
+      <td>{{ report.author.username }}</td>
+      <td><span class="badge {{ report.status }}">{{ report.get_status_display }}</span></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">등록된 보고서가 없습니다.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

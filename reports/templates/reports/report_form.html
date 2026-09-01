@@ -1,0 +1,13 @@
+{% extends "reports/base.html" %}
+
+{% block content %}
+<div class="card">
+  <h2>{% if report %}보고서 수정{% else %}새 검사 보고서{% endif %}</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary">저장</button>
+      <a href="{% url 'reports:list' %}" class="btn btn-line">취소</a>
+    </div>
+{% endblock %}

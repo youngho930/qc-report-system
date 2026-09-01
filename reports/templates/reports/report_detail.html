@@ -1,0 +1,97 @@
+{% extends "reports/base.html" %}
+
+{% block content %}
+<div class="card">
+  <h2>
+    {{ report.product.name }} — {{ report.get_process_display }}
+    <span class="badge {{ report.status }}">{{ report.get_status_display }}</span>
+  </h2>
+
+  <table>
+    <tr><th>검사일</th><td>{{ report.inspected_on }}</td></tr>
+    <tr><th>검사자</th><td>{{ report.author.username }}</td></tr>
+    <tr><th>생산 수량</th><td>{{ report.total_qty }}</td></tr>
+    <tr><th>불량 수량</th><td>{{ report.defect_qty }}</td></tr>
+    <tr><th>불량률</th><td>{{ report.defect_rate }}%</td></tr>
+    <tr>
+      <th>항목별 불량 합계</th>
+      <td>
+        {{ report.item_defect_sum }}건
+        {% if report.defect_mismatch %}
+          <strong style="color:#c00">← 총 불량 수량보다 적습니다. 확인 필요</strong>
+        {% endif %}
+      </td>
+    </tr>
+    <tr><th>불량 사유</th><td>{{ report.defect_reason|default:"-" }}</td></tr>
+    <tr><th>종합 판정</th><td>{{ report.get_result_display }}</td></tr>
+  </table>
+
+  <div class="btn-row">
+    {% if can_submit %}
+      <a href="{% url 'reports:update' report.pk %}" class="btn btn-line">수정</a>
+      <a href="{% url 'reports:measure' report.pk %}" class="btn btn-line">측정 결과 입력</a>
+      <form action="{% url 'reports:action' report.pk %}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="submit">
+        <button type="submit" class="btn btn-primary">상신</button>
+      </form>
+    {% endif %}
+
+    {% if report.status == "APPROVED" %}
+      <a href="{% url 'reports:pdf' report.pk %}" target="_blank" class="btn btn-line">인쇄 / PDF</a>
+    {% endif %}
+  </div>
+
+  {% if can_approve %}
+  <div style="margin-top:16px">
+    <form action="{% url 'reports:action' report.pk %}" method="post">
+      {% csrf_token %}
+      <textarea name="comment" rows="2" style="width:100%; box-sizing:border-box;
+                padding:8px; border:1px solid #ccd; border-radius:4px; font-family:inherit"
+                placeholder="코멘트 (반려 시 필수)"></textarea>
+      <div class="btn-row">
+        <button type="submit" name="action" value="approve" class="btn btn-ok">승인</button>
+        <button type="submit" name="action" value="reject" class="btn btn-no">반려</button>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+
+
+<div class="card">
+  <h3>검사 항목별 결과</h3>
+    <table>
+    <tr><th>항목</th><th>판정</th><th>불량 수량</th><th>측정값</th><th>비고</th></tr>
+    {% for m in report.measurements.all %}
+    <tr>
+      <td>{{ m.item.name }}</td>
+      <td>{{ m.passed|yesno:"합격,불합격,-" }}</td>
+      <td>{{ m.defect_count }}</td>
+      <td>
+        {% if m.item.judge_type == "NUMERIC" %}{{ m.value|default:"-" }}{% else %}-{% endif %}
+      </td>
+      <td>{{ m.note|default:"-" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">등록된 측정 결과가 없습니다.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h3>결재 이력</h3>
+  <table>
+    <tr><th>시각</th><th>처리자</th><th>행위</th><th>코멘트</th></tr>
+    {% for log in report.logs.all %}
+    <tr>
+      <td>{{ log.created_at|date:"Y-m-d H:i" }}</td>
+      <td>{{ log.user.username }}</td>
+      <td>{{ log.get_action_display }}</td>
+      <td>{{ log.comment|default:"-" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">이력이 없습니다.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

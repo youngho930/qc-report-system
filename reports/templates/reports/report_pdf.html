@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    @page { size: A4; margin: 18mm; }
+    body { font-family: "Malgun Gothic", sans-serif; font-size: 11pt; color: #000; }
+    h1 { font-size: 18pt; text-align: center; margin-bottom: 4mm; }
+    .doc-no { text-align: center; font-size: 9pt; color: #555; margin-bottom: 8mm; }
+    h2 { font-size: 12pt; margin: 6mm 0 2mm; border-left: 3px solid #000; padding-left: 3mm; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #999; padding: 2mm 3mm; text-align: left; }
+    th { background: #f0f0f0; width: 25%; }
+    .sign { margin-top: 12mm; width: 100%; }
+    .sign td { height: 22mm; vertical-align: top; text-align: center; }
+    .sign .label { height: auto; background: #f0f0f0; font-weight: bold; }
+    .no-print { text-align: center; margin-bottom: 8mm; }
+    .no-print button { padding: 8px 20px; font-size: 11pt; cursor: pointer; }
+    @media print { .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+  <button onclick="window.print()">인쇄 / PDF로 저장</button>
+  </div>
+  <h1>검사 보고서</h1>
+  <div class="doc-no">
+    문서번호: QC-{{ report.inspected_on|date:"Ymd" }}-{{ report.pk }}
+  </div>
+
+  <table>
+    <tr>
+      <th>제품명</th><td>{{ report.product.name }}</td>
+      <th>모델 코드</th><td>{{ report.product.code }}</td>
+    </tr>
+    <tr>
+      <th>검사 공정</th><td>{{ report.get_process_display }}</td>
+      <th>검사일</th><td>{{ report.inspected_on }}</td>
+    </tr>
+    <tr>
+      <th>생산 수량</th><td>{{ report.total_qty }}</td>
+      <th>불량 수량</th><td>{{ report.defect_qty }}</td>
+    </tr>
+    <tr>
+      <th>불량률</th><td>{{ report.defect_rate }}%</td>
+      <th>항목별 불량 합계</th><td>{{ report.item_defect_sum }}건</td>
+    </tr>
+    <tr>
+      <th>종합 판정</th><td colspan="3"><strong>{{ report.get_result_display }}</strong></td>
+    </tr>
+    <tr>
+      <th>불량 사유</th><td colspan="3">{{ report.defect_reason|default:"-" }}</td>
+    </tr>
+  </table>
+
+  <h2>검사 항목별 결과</h2>
+  <table>
+    <tr>
+      <th style="width:30%">항목</th>
+      <th style="width:12%">판정</th>
+      <th style="width:13%">불량 수량</th>
+      <th style="width:15%">측정값</th>
+      <th style="width:30%">비고</th>
+    </tr>
+    {% for m in report.measurements.all %}
+    <tr>
+      <td>{{ m.item.name }}</td>
+      <td>{{ m.passed|yesno:"합격,불합격,-" }}</td>
+      <td>{{ m.defect_count }}</td>
+      <td>{% if m.item.judge_type == "NUMERIC" %}{{ m.value|default:"-" }}{% else %}-{% endif %}</td>
+      <td>{{ m.note|default:"-" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">해당 없음</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>결재 이력</h2>
+  <table>
+    <tr>
+      <th style="width:22%">일시</th>
+      <th style="width:18%">처리자</th>
+      <th style="width:15%">구분</th>
+      <th style="width:45%">코멘트</th>
+    </tr>
+    {% for log in report.logs.all %}
+    <tr>
+      <td>{{ log.created_at|date:"Y-m-d H:i" }}</td>
+      <td>{{ log.user.username }}</td>
+      <td>{{ log.get_action_display }}</td>
+      <td>{{ log.comment|default:"-" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <table class="sign">
+    <tr>
+      <td class="label">검 사 자</td>
+      <td class="label">승 인 자</td>
+    </tr>
+    <tr>
+      <td>
+        {{ report.author.username }}<br>
+        <small>{{ report.created_at|date:"Y-m-d" }}</small>
+      </td>
+      <td>
+        {% if approval %}
+          {{ approval.user.username }}<br>
+          <small>{{ approval.created_at|date:"Y-m-d" }}</small>
+        {% endif %}
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

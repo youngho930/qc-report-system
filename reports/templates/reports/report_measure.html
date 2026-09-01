@@ -1,0 +1,55 @@
+{% extends "reports/base.html" %}
+
+{% block content %}
+<div class="card">
+  <h2>측정 결과 입력</h2>
+  <p>{{ report.product.name }} — {{ report.get_process_display }} / {{ report.inspected_on }}</p>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ formset.management_form }}
+
+    <table>
+      <tr>
+        <th>검사 항목</th>
+        <th>판정</th>
+        <th>불량 수량</th>
+        <th>측정값</th>
+        <th>비고</th>
+      </tr>
+      {% for form in formset %}
+      <tr>
+        <td>
+          {{ form.instance.item.name }}
+          {{ form.id }}
+        </td>
+        <td>
+          {% if form.instance.item.judge_type == "PASS_FAIL" %}
+            {{ form.passed }}
+          {% else %}
+            -
+          {% endif %}
+        </td>
+        <td>{{ form.defect_count }}</td>
+        <td>
+          {% if form.instance.item.judge_type == "NUMERIC" %}
+            {{ form.value }}
+            {% if form.instance.item.lower_limit is not None %}
+              <small>({{ form.instance.item.lower_limit }} ~ {{ form.instance.item.upper_limit }})</small>
+            {% endif %}
+          {% else %}
+            -
+          {% endif %}
+        </td>
+        <td>{{ form.note }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary">저장</button>
+      <a href="{% url 'reports:detail' report.pk %}" class="btn btn-line">취소</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

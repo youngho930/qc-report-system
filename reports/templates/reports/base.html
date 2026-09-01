@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}검사 보고 시스템{% endblock %}</title>
+  <style>
+    body { font-family: -apple-system, "Malgun Gothic", sans-serif;
+           margin: 0; background: #f5f6f8; color: #222; }
+    header { background: #2c3e50; color: #fff; padding: 14px 24px;
+             display: flex; justify-content: space-between; align-items: center; }
+    header a { color: #fff; text-decoration: none; }
+    .wrap { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 6px; padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px; border-bottom: 1px solid #eee; text-align: left; }
+    th { background: #fafafa; font-size: 14px; color: #666; }
+    .badge { padding: 3px 10px; border-radius: 12px; font-size: 12px; }
+    .DRAFT { background: #eee; color: #666; }
+    .SUBMITTED { background: #fff3cd; color: #856404; }
+    .APPROVED { background: #d4edda; color: #155724; }
+    .REJECTED { background: #f8d7da; color: #721c24; }
+    .logout-btn { background: none; border: 1px solid #fff;
+                  color: #fff; padding: 4px 12px; border-radius: 4px; cursor: pointer; }
+    .btn { display: inline-block; padding: 7px 16px; border-radius: 4px;
+           font-size: 14px; text-decoration: none; border: none;
+           cursor: pointer; font-family: inherit; }
+    .btn-primary { background: #2c3e50; color: #fff; }
+    .btn-line { background: #fff; color: #2c3e50; border: 1px solid #ccd; }
+    .btn-ok { background: #1e7e34; color: #fff; }
+    .btn-no { background: #c0392b; color: #fff; }
+    .btn-row { display: flex; gap: 8px; align-items: center; margin-top: 16px; }    
+  </style>
+</head>
+<body>
+  <header>
+    <a href="{% url 'reports:list' %}"><strong>검사 보고 시스템</strong></a>
+    <div>
+      {% if user.is_authenticated %}
+        {{ user.username }}
+        <form action="{% url 'logout' %}" method="post" style="display:inline">
+          {% csrf_token %}
+          <button type="submit" class="logout-btn">로그아웃</button>
+        </form>
+      {% endif %}
+    </div>
+  </header>
+  <div class="wrap">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="card" style="padding:12px">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>
