@@ -34,8 +34,8 @@
         <td>
           {% if form.instance.item.judge_type == "NUMERIC" %}
             {{ form.value }}
-            {% if form.instance.item.lower_limit is not None %}
-              <small>({{ form.instance.item.lower_limit }} ~ {{ form.instance.item.upper_limit }})</small>
+            {% if form.instance.item.lower_limit is not None or form.instance.item.upper_limit is not None %}
+              <small>({{ form.instance.item.lower_limit|default_if_none:"" }} ~ {{ form.instance.item.upper_limit|default_if_none:"" }})</small>
             {% endif %}
           {% else %}
             -

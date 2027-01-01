@@ -68,7 +68,7 @@
       <td>{{ m.passed|yesno:"합격,불합격,-" }}</td>
       <td>{{ m.defect_count }}</td>
       <td>
-        {% if m.item.judge_type == "NUMERIC" %}{{ m.value|default:"-" }}{% else %}-{% endif %}
+        {% if m.item.judge_type == "NUMERIC" %}{{ m.value|default_if_none:"-" }}{% else %}-{% endif %}
       </td>
       <td>{{ m.note|default:"-" }}</td>
     </tr>
